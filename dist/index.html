@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102841">
+  <meta name="description" content="대구 시내버스 승차 요청 전달과 요청 집계 기반 AI 배차 시연">
+  <title>대구 버스랩</title>
+  <link rel="icon" href="./icon.png" type="image/png">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./demand-data.js" defer></script>
+  <script src="./dispatch.js" defer></script>
+  <script src="./simulation.js" defer></script>
+  <script src="./qr.js" defer></script>
+  <script src="./driver-scene.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="?mode=intro"><span class="brand-mark" aria-hidden="true"><i></i></span><span>대구 버스랩</span></a>
+      <nav aria-label="사이트 메뉴">
+        <a href="?mode=intro" data-nav="intro">작동 방식</a>
+        <a href="?mode=dashboard" data-nav="dashboard">시뮬레이션</a>
+        <a href="?mode=effects" data-nav="effects">기대 효과</a>
+        <a href="?mode=kiosk" data-nav="kiosk">정류장 키오스크</a>
+        <a href="?mode=mobile" data-nav="mobile">휴대폰</a>
+        <a href="?mode=driver&amp;vehicle=demo-1" data-nav="driver" data-vehicle="demo-1">1호차 단말</a>
+        <a href="?mode=driver&amp;vehicle=demo-2" data-nav="driver" data-vehicle="demo-2">2호차 단말</a>
+      </nav>
+      <span class="environment">가상 운행 시연</span>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <section id="intro">
+      <div class="intro-hero">
+        <div class="intro-copy">
+          <p class="eyebrow">대구광역시 시내버스</p>
+          <h1>기다리는 승객을<br>버스와 배차에 연결</h1>
+          <p class="lede">승차 의사는 기사 단말로 보냅니다. 관제는 마감 전 요청을 모아 예비차 출발을 비교합니다.</p>
+          <div class="button-row"><a href="?mode=dashboard&amp;demo=1" class="button primary intro-cta"><span aria-hidden="true">▶</span> 30초 자동 시연</a><a href="?mode=dashboard" class="button secondary intro-cta">직접 조작하기</a></div>
+        </div>
+        <div class="intro-visual">
+          <div class="intro-visual-top"><span class="route-badge">대구 사례</span><span>동구 신서혁신도시</span></div>
+          <h2>한 시간대에 몰리는 승객</h2>
+          <div class="shift-picture" role="img" aria-label="새론중학교 하교 시간에 승객이 몰려 만차로 버스를 놓치는 사례가 대구시의회에 제기됐습니다.">
+            <div class="shift-rail" aria-hidden="true"></div>
+            <div class="shift-point early" aria-hidden="true"><span class="shift-icon">↳</span><strong>하교 직후</strong><small>정류장에 수요 집중</small></div>
+            <div class="shift-point late" aria-hidden="true"><span class="shift-icon"><i class="bus-icon"></i></span><strong>만차</strong><small>다음 버스를 기다림</small></div>
+          </div>
+          <p class="shift-caption"><a href="https://mcouncil.daegu.go.kr/attach/bbs/bodo/0446061c30ebd049e60f0eef48a97df0.pdf" target="_blank" rel="noopener">대구시의회 새론중학교 하교시간 사례 · 2025년 7월</a></p>
+        </div>
+      </div>
+      <section class="intro-story" aria-labelledby="intro-story-title">
+        <h2 id="intro-story-title">승차 요청과 도착 알림</h2>
+        <ol class="intro-flow">
+          <li><div class="story-figure story-kiosk" aria-hidden="true"><span>환승센터</span><strong>1호차 요청</strong></div><h3>승객이 버스 선택</h3><span>키오스크 또는 정류장 QR</span></li>
+          <li><div class="story-figure story-driver" aria-hidden="true"><span><i class="bus-icon"></i>1호차 <b>✓ 요청 있음</b></span><span><i class="bus-icon"></i>2호차 <b>– 요청 없음</b></span></div><h3>선택한 기사 화면에 표시</h3><span>현장 승차와 하차벨은 기존대로</span></li>
+          <li><div class="story-figure story-phone" aria-hidden="true"><span>전전 정류장</span><strong>직전 정류장</strong></div><h3>휴대폰에 접근 알림</h3><span>시연 페이지에서 확인</span></li>
+        </ol>
+      </section>
+      <section class="intro-comparison" aria-labelledby="intro-compare-title">
+        <div><h2 id="intro-compare-title">승차 요청 집계를 쓰면 배차가 달라질까?</h2><p>같은 가상 승객과 예비차로 요청 미사용, 요청 사용, 단순 규칙을 비교합니다.</p></div>
+        <a href="?mode=effects" class="button secondary">기대 효과 보기 <span aria-hidden="true">→</span></a>
+      </section>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="heading dashboard-heading">
+        <div><h1>승차 요청 시뮬레이션</h1><p class="lede">호차별 기사 단말에서 승차 요청을, 휴대폰에서 접근 알림을 확인합니다.</p></div>
+        <div class="location"><span class="location-dot"></span><span>대구 가상 노선 · 탑승 정류장 A</span></div>
+      </div>
+      <section class="demo-flow" aria-label="시연 순서">
+        <ol id="demo-steps">
+          <li id="qr-step" data-demo-step="scan" hidden>정류장 QR 스캔</li>
+          <li data-demo-step="request">승차 요청</li>
+          <li data-demo-step="driver">기사 단말 확인</li>
+          <li data-demo-step="alert">휴대폰 알림 확인</li>
+        </ol>
+        <p id="demo-prompt" aria-live="polite"></p>
+        <div class="demo-actions"><button id="story-play" class="button secondary" type="button" hidden>자동 시연 재생</button><a class="button secondary" href="?mode=dashboard&amp;demo=1" id="story-link">자동 시연</a></div>
+      </section>
+      <div class="dashboard-grid">
+        <section class="card driver-panel" aria-labelledby="driver-title">
+          <div class="panel-head"><h2 id="driver-title">기사 시점</h2></div>
+          <div class="driver-cab">
+            <div class="cab-windshield">
+              <canvas id="driver-world" role="img" aria-label="기사 시점의 가상 도로와 주변 차량"></canvas>
+              <span class="cab-mirror" aria-hidden="true"></span>
+            </div>
+            <div class="cab-dashboard">
+              <div class="cab-wheel" aria-hidden="true"><i></i></div>
+              <div class="driver-frame">
+                <div class="driver-screen">
+                  <div class="driver-screen-header"><strong id="driver-trip"></strong></div>
+                  <div class="driver-notice" id="driver-notice" aria-live="polite">
+                    <p class="driver-stop">탑승 정류장 A</p>
+                    <span class="request-indicator" aria-hidden="true"></span>
+                    <p class="driver-count" id="board-status"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="driver-terminals" id="driver-terminals" role="group" aria-label="호차별 기사 단말"></div>
+          <p class="footnote">현장 승차와 차내 하차벨은 기존 절차대로 진행합니다.</p>
+        </section>
+        <div class="stack sim-center">
+          <section class="card route-card" aria-labelledby="route-title">
+            <div class="panel-head"><h2 id="route-title">버스 순환 주행</h2><span class="route-badge">시연 A · 2대</span></div>
+            <div class="loop-map" id="loop-map" aria-label="시연 A 가상 순환 노선">
+              <div class="loop-road" aria-hidden="true"></div>
+              <div class="loop-caption"><strong>시연 A</strong><span>가상 순환 노선</span></div>
+              <ol class="loop-stops" id="loop-stops" aria-label="순환 정류장 순서"></ol>
+              <div class="loop-vehicles" id="loop-vehicles" aria-hidden="true"></div>
+            </div>
+            <div class="vehicle-controls" id="vehicle-controls" role="group" aria-label="주행 시점의 차량 선택"></div>
+            <div class="route-controls">
+              <span class="run-state" id="run-state" role="status"></span>
+              <div class="button-row">
+                <button id="advance" class="button secondary" type="button">다음 정류장</button>
+                <button id="toggle-run" class="button primary" type="button">일시정지</button>
+                <button id="reset" class="button ghost" type="button">초기화</button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section class="card passenger-panel" aria-labelledby="passenger-title">
+          <div class="panel-head"><h2 id="passenger-title">탑승객 화면</h2></div>
+          <div class="device-switch" role="group" aria-label="탑승객 기기 선택">
+            <button type="button" data-device-mode="kiosk" aria-controls="sim-kiosk" aria-pressed="true">키오스크</button>
+            <button type="button" data-device-mode="mobile" aria-controls="sim-phone" aria-pressed="false">휴대폰 <span id="phone-alert-count" aria-hidden="true" hidden></span></button>
+          </div>
+          <div class="passenger-devices">
+            <div id="sim-kiosk" class="passenger-device"></div>
+            <div id="sim-phone" class="passenger-device" hidden></div>
+          </div>
+          <details class="details-box" id="sim-stores" hidden><summary>정류장 주변 이용 시연</summary></details>
+          <details class="details-box station-qr">
+            <summary>정류장 QR · 새 요청</summary>
+            <div class="qr-body"><canvas id="qr" width="196" height="196" role="img" aria-label="휴대폰 승차 요청 페이지 QR 코드"></canvas><div><p id="qr-help" class="supporting"></p><a id="mobile-link" class="button secondary">휴대폰 화면 열기</a></div></div>
+          </details>
+        </section>
+      </div>
+    </section>
+    <section id="effects" hidden>
+      <header class="card effects-hero">
+        <div>
+          <p class="eyebrow">기대 효과</p>
+          <h1>같은 차량을<br>수요가 몰리는 시간에</h1>
+          <p class="lede">관제가 어느 정류장에 언제 승객이 몰릴지 알면, 기존 차량의 빈자리가 부족한 시간에 예비차를 투입할 수 있습니다.</p>
+          <div class="button-row effects-jumps">
+            <a href="#dispatch" class="button primary">가상 관제 시작</a>
+            <a href="#ai-use" class="button secondary">AI 활용 방향</a>
+          </div>
+        </div>
+        <ol class="effects-flow" aria-label="승차 요청을 배차에 활용하는 과정">
+          <li><strong>승차 요청 집계</strong><span>대기 시작 시각별 15분 단위</span></li>
+          <li><strong>승객 수요와 차량 수용량 대조</strong><span>대기 인원이 몰릴 구간과 시간대 확인</span></li>
+          <li><strong>예비차 출발 시각 조정</strong><span>같은 자원에서 대기와 미탑승을 비교</span></li>
+        </ol>
+      </header>
+      <div class="effects-evidence">
+        <article class="card">
+          <h2>대구 하교시간 만차 사례</h2>
+          <p class="supporting">대구시의회는 2025년 새론중학교 하교 시간 만차 사례를 공개했습니다. 이후 하교 배차간격을 줄이고 승강장을 넓혔습니다. 첫 실증 후보는 708번 새론중학교앞 정류장이며, 현행 배차에서 하교 직후 60분의 대기와 미탑승을 확인합니다.</p>
+          <p class="evidence-links"><a href="https://mcouncil.daegu.go.kr/attach/bbs/bodo/0446061c30ebd049e60f0eef48a97df0.pdf" target="_blank" rel="noopener">대구시의회 만차 사례</a><a href="https://donggucl.daegu.kr/content/minutes/qna.html?fidx=17170&amp;opt=&amp;page=9&amp;pg=vv&amp;sid=1000&amp;sword=&amp;var01=" target="_blank" rel="noopener">동구의회 개선 조치 답변</a></p>
+        </article>
+        <article class="card">
+          <h2>수요와 수용량을 함께 보는 배차</h2>
+          <p class="supporting">미국 TCRP 배차 매뉴얼은 정류장에서 기다리는 승객, 이미 타고 있는 승객, 버스 수용량을 함께 고려해 배차간격을 판단합니다. 승차 요청은 관제가 출발 전에 파악할 수 있는 대기 수요의 단서가 됩니다.</p>
+          <p class="evidence-links"><a href="https://onlinepubs.trb.org/onlinepubs/tcrp/tcrp_rpt_30-a.pdf" target="_blank" rel="noopener">TCRP 배차 매뉴얼</a></p>
+        </article>
+      </div>
+      <section class="card compare-card" id="dispatch" aria-labelledby="dispatch-title">
+        <div class="card-head compare-head">
+          <div><p class="eyebrow">가상 관제</p><h2 id="dispatch-title">AI 증차 관제 실험</h2></div>
+        </div>
+        <div class="dispatch-filters">
+          <label class="field"><span>요일</span><select id="dispatch-weekday"></select></label>
+          <label class="field"><span>시작 시간</span><select id="dispatch-hour"></select></label>
+          <label class="field"><span>수요 조건</span><select id="scenario"><option value="regular">평소 이용</option><option value="surge">환승 수요 급증</option><option value="sparse">시연용 승차 요청 0건</option><option value="unavailable">예비차 투입 불가</option></select></label>
+          <label class="field"><span>수요 급증 시점</span><select id="wave-start"></select></label>
+          <label class="field"><span>가상 요청 포착률</span><select id="request-capture"></select></label>
+          <button id="open-input" class="button secondary" type="button">승객 다시 배치</button>
+        </div>
+        <p id="scenario-description" class="supporting"></p>
+        <div class="dispatch-grid">
+          <section class="dispatch-inputs" aria-labelledby="input-title">
+            <h3 id="input-title">15분 단위 대기 시작 인원</h3>
+            <p class="compare-resources" id="demand-reference"></p>
+            <ul id="demand-sample" class="input-buckets demand-sample" aria-label="시간대별 가상 승객 수"></ul>
+            <p class="footnote">2025년 대구 시내버스의 시간대·요일 비중으로 가상 승객을 배치합니다. 포착률은 마감 전 유효 요청으로 파악되는 비율의 가정값입니다.</p>
+            <p class="evidence-links"><a href="https://www.data.go.kr/data/15050942/fileData.do" target="_blank" rel="noopener">대구시 시간대별 승차</a><a href="https://www.data.go.kr/data/15162136/fileData.do" target="_blank" rel="noopener">국토교통부 일자별 시내버스 이용량</a></p>
+            <div class="dispatch-times"><div><span>요청 입력 시계</span><strong id="input-clock"></strong></div><div><span>요청 집계 마감</span><strong id="input-deadline"></strong></div></div>
+            <details class="details-box">
+              <summary>승차 요청 집계 보기</summary>
+              <p id="input-counts" class="compare-resources"></p>
+              <p class="footnote">키오스크는 접수 시각, 휴대폰은 승객이 신고한 대기 시작 시각으로 집계합니다. 버스 도착 시각은 승차 안내에 사용합니다.</p>
+              <ul id="input-buckets" class="input-buckets" aria-label="정류장과 대기 시작 시간대별 요청 집계"></ul>
+            </details>
+            <div class="button-row dispatch-actions">
+              <a class="button ghost" href="?mode=dashboard">승차 요청 입력</a>
+              <button id="close-input" class="button primary" type="button">AI 배차 판단</button>
+            </div>
+          </section>
+          <section class="dispatch-review" aria-labelledby="review-title">
+            <h3 id="review-title">배차 관리자</h3>
+            <p class="plan-confirmation" id="plan-confirmation" role="status"></p>
+            <div id="dispatch-offer" class="dispatch-offer" hidden>
+              <h4>버스를 추가로 배정하겠습니까?</h4>
+              <p id="dispatch-offer-window" class="offer-time"></p>
+              <p id="dispatch-reason" class="supporting"></p>
+              <div class="button-row dispatch-actions">
+                <button id="apply-plan" class="button primary" type="button">한시 증차 승인</button>
+                <button id="decline-plan" class="button ghost" type="button">기본 배차 유지</button>
+              </div>
+            </div>
+            <div id="operation-panel" hidden>
+              <dl class="operation-stats">
+                <div><dt>모의 운행 시각</dt><dd id="operation-clock"></dd></div>
+                <div><dt>누적 탑승</dt><dd id="operation-boarded"></dd></div>
+                <div><dt>남은 대기</dt><dd id="operation-waiting"></dd></div>
+              </dl>
+              <p class="footnote" id="base-departures"></p>
+              <div id="operation-extra" class="operation-extra" hidden>
+                <p id="operation-window"></p>
+                <p id="operation-status" role="status"></p>
+              </div>
+              <p class="footnote" id="operation-result"></p>
+              <button id="next-run-event" class="button secondary" type="button">다음 운행 시점</button>
+            </div>
+          </section>
+        </div>
+        <section class="dispatch-results" aria-labelledby="results-title">
+          <h3 id="results-title">같은 예비차로 네 가지 배차 방식 비교</h3>
+          <p class="compare-resources" id="compare-resources"></p>
+          <p class="footnote" id="compare-candidates"></p>
+          <p class="compare-key" aria-hidden="true"><span>배차 방식</span><span>탑승자 대기 P90</span><span>미탑승</span></p>
+          <div id="results-chart" class="results-chart" role="group" aria-label="배차 방식별 탑승자 대기와 미탑승 비교"></div>
+          <p class="compare-finding" id="compare-finding"></p>
+          <p class="footnote" id="compare-metric-note"></p>
+          <details class="details-box benchmark-summary">
+            <summary>가상 급증 조건 1,260개 비교 결과</summary>
+            <p class="footnote">미탑승 인원이 적은 방식을 앞선 것으로 셌습니다. 미탑승이 같으면 탑승자 대기 P90으로 판정했습니다.</p>
+            <table class="benchmark-table">
+              <thead><tr><th scope="col">요청 사용 AI의 비교 상대</th><th scope="col">앞섬</th><th scope="col">동률</th><th scope="col">뒤짐</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">고정 증차</th><td>543</td><td>392</td><td>325</td></tr>
+                <tr><th scope="row">같은 요청의 단순 규칙</th><td>166</td><td>772</td><td>322</td></tr>
+                <tr><th scope="row">요청 미사용 AI</th><td>459</td><td>661</td><td>140</td></tr>
+              </tbody>
+            </table>
+            <p class="compare-finding">요청 사용 AI는 미사용 AI보다 더 자주 앞섰습니다. 같은 요청의 단순 규칙은 전체에서 AI보다 더 자주 앞섰습니다.</p>
+            <p class="footnote">가상 요청 10% 조건에서 단순 규칙 대비 117건 앞섬 · 332건 동률 · 181건 뒤짐. 7요일 × 5시간대 × 급증 시점 3개 × 포착률 2개 × 표본 6개를 비교했습니다.</p>
+          </details>
+        </section>
+      </section>
+      <section class="card ai-use" id="ai-use" aria-labelledby="ai-title">
+        <p class="eyebrow">AI 활용 방향</p>
+        <h2 id="ai-title">다가올 대기 수요를 예측해 관제에 추천</h2>
+        <p class="model-note"><strong>현재 웹</strong>은 공식 통계로 만든 요일·시간대별 기본 수요를 마감 전 요청으로 보정합니다. 여러 가상 수요에서 출발 후보의 미탑승과 대기를 평가합니다. 고정 증차는 출발 시각을 미리 정합니다. 단순 규칙은 같은 요청 집계에서 가장 붐비는 시간대에 가까운 후보를 고릅니다.</p>
+        <div class="ai-steps">
+          <article>
+            <h3>수요와 차량 정보를 연결</h3>
+            <p class="supporting">시간표·차량 위치에 마감 전 승차 요청과 취소 집계를 결합합니다. 운수사 자료와 관측으로 시간대별 승하차·미탑승과 차량의 남은 수용량을 확인합니다.</p>
+            <p class="evidence-links"><a href="https://www.data.go.kr/data/15139134/openapi.do" target="_blank" rel="noopener">대구시 버스정보 API</a></p>
+          </article>
+          <article>
+            <h3>요청하지 않은 승객도 추정</h3>
+            <p class="supporting">정류장·노선·방향별 대기 인원을 범위로 예측합니다. 요청이 적거나 끊기면 시간표와 과거 관측에 더 의존하고, 관제에 예측 범위를 표시합니다.</p>
+          </article>
+          <article>
+            <h3>운행 제약 안에서 추천</h3>
+            <p class="supporting">차량·기사 가용성, 준비시간, 기존 노선 배차간격을 확인합니다. 예비차 투입 시각과 예상 대기·미탑승을 관제에 제시해 승인받습니다.</p>
+          </article>
+        </div>
+        <p class="evidence-check"><strong>실증 기준</strong> 같은 운행 자원에서 이후 날짜의 미탑승률·대기 P90을 비교하고 주변 정류장의 배차간격을 확인합니다. 고정 증차와 단순 규칙보다 반복해서 개선될 때 AI 적용을 확대합니다.</p>
+      </section>
+    </section>
+    <section id="rider" hidden>
+      <div class="heading rider-heading"><p class="eyebrow" id="rider-mode"></p><h1 id="rider-title">어디로 가시나요?</h1><p class="lede" id="rider-stop">탑승 정류장 A <span class="stop-badge">대구 가상 노선</span></p></div>
+      <div class="rider-grid">
+        <div id="standalone-device" class="standalone-device"></div>
+        <div class="stack">
+          <section id="shops-card" class="card shop-card" hidden><h2>정류장 주변</h2><p id="shop-guidance" class="supporting"></p><p class="footnote">상가와 도보 시간은 가상 예시입니다.</p><div class="shop-list" id="shops"></div><p id="shop-result" class="footnote" aria-live="polite"></p></section>
+          <section id="handoff-card" class="card handoff-card" hidden><div class="card-head"><h2>휴대폰으로 이어 보기</h2></div><div class="qr-body"><canvas id="handoff-qr" width="196" height="196" role="img" aria-label="내 요청을 휴대폰에서 여는 QR 코드"></canvas><div><p id="handoff-guidance" class="supporting"></p><a id="handoff-link" class="button secondary">휴대폰 화면 열기</a></div></div></section>
+          <section id="mobile-demo" class="card mobile-demo" hidden><h2>버스 이동 시연</h2><p class="supporting">두 버스가 자동으로 순환합니다. 도착 알림을 바로 확인하려면 해당 버스를 다음 정류장으로 이동하세요.</p><button class="button secondary" id="mobile-advance" type="button">다음 정류장</button></section>
+        </div>
+      </div>
+    </section>
+    <section id="terminal" hidden>
+      <div class="heading terminal-heading"><p class="eyebrow">독립 연결 시연</p><h1 id="terminal-title">기사 단말</h1><p class="lede" id="terminal-description"></p></div>
+      <div class="card terminal-card">
+        <div class="driver-frame terminal-frame"><div class="driver-screen">
+          <div class="driver-screen-header"><strong id="terminal-trip"></strong></div>
+          <div class="driver-notice" id="terminal-notice" aria-live="polite">
+            <p class="driver-stop">탑승 정류장 A</p>
+            <span class="request-indicator" aria-hidden="true"></span>
+            <p class="driver-count" id="terminal-status"></p>
+          </div>
+        </div></div>
+        <p class="footnote">현장 승차와 차내 하차벨은 기존 절차대로 진행합니다.</p>
+        <div class="terminal-connect"><p id="terminal-connection" role="status"></p><button id="terminal-toggle" class="button secondary" type="button">연결 일시 중지</button></div>
+      </div>
+    </section>
+    <p id="message" class="toast" role="status" aria-live="polite" hidden></p>
+    <footer class="footer">대구 로컬 AI 그라운드 · 가상 운행 및 수요 데이터</footer>
+  </main>
+  <template id="rider-device">
+    <div class="device-frame">
+      <div class="device-display">
+        <div class="device-header"><strong data-part="device-title"></strong><span class="device-icons" aria-hidden="true"><i></i><b></b></span></div>
+        <div class="device-content">
+          <div class="device-scan" data-part="scanner" hidden>
+            <p class="device-section-label">정류장 QR 스캔</p>
+            <div class="scan-viewfinder" aria-hidden="true"><canvas data-part="scan-code" width="196" height="196"></canvas></div>
+            <p class="device-position">버튼을 눌러 스캔을 시연하세요.</p>
+            <button type="button" class="device-action solid" data-part="scan-button">QR 스캔하기</button>
+          </div>
+          <div class="device-journey" data-part="journey">
+            <p class="device-stop" data-part="stop">탑승 정류장 A</p>
+            <div class="device-choice" data-part="choice">
+              <p class="device-section-label">목적지 선택</p>
+              <div class="destinations" data-part="destinations" role="group" aria-label="목적지"></div>
+              <p class="device-position trip-guide" data-part="route-guide" hidden></p>
+              <label class="waiting-field" data-part="waiting-field" hidden>
+                <span>정류장에서 대기할 시각</span>
+                <select data-part="waiting-select"></select>
+              </label>
+              <div class="departures" data-part="departures"></div>
+            </div>
+            <div class="device-request" data-part="request" hidden>
+              <strong data-part="status" class="request-status" tabindex="-1"></strong>
+              <p data-part="request-trip"></p>
+              <p data-part="request-waiting" class="device-position"></p>
+              <p data-part="request-position" class="device-position"></p>
+              <p data-part="delivery" class="device-position delivery-note" aria-live="polite" hidden></p>
+              <div class="boarding-setting" data-part="boarding-intent">
+                <p class="device-section-label">탑승 의사</p>
+                <div class="boarding-options" role="group" aria-label="탑승 의사">
+                  <button type="button" data-part="keep-request" aria-pressed="true">탑승 가능</button>
+                  <button type="button" data-part="cancel-request" aria-pressed="false">탑승 불가능</button>
+                </div>
+                <p class="device-position" data-part="boarding-hint"></p>
+              </div>
+              <button type="button" class="device-action solid" data-part="retry" hidden>같은 요청 다시 보내기</button>
+              <button type="button" class="device-action solid" data-part="show-phone" hidden>휴대폰 시연 화면 보기</button>
+              <button type="button" class="device-action" data-part="again" hidden>새 승차 요청</button>
+            </div>
+            <div class="device-alerts" data-part="alert-group" hidden>
+              <p class="device-section-label">도착 알림</p>
+              <div class="alert-list" data-part="alerts" role="status" aria-live="polite"></div>
+              <p class="device-position">이 화면을 열어 두고 알림을 확인하세요.</p>
+            </div>
+            <button type="button" class="device-action" data-part="notify" hidden>휴대폰 알림 켜기</button>
+            <p class="device-position" data-part="notification-status" aria-live="polite" hidden></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</body>
+</html>

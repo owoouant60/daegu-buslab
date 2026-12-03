@@ -1,0 +1,5 @@
+*.pdf binary
+*.docx binary
+*.zip binary
+*.png binary
+*.cmd text eol=crlf
